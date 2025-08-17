@@ -1,0 +1,252 @@
+
+    *{
+        margin: 0;
+        padding: 0;
+    }
+
+ .nav1 {
+  display: flex;
+  overflow-x: auto; /* Allows horizontal scroll */
+  white-space: nowrap; /* Prevent wrapping */
+  flex-wrap: nowrap;
+  background-color: #151520;
+  justify-content: space-between;
+  color: white;
+  scrollbar-width: none; /* Hide scrollbar (optional)
+   */height:60px;
+   font-family: "Amazon Ember", Arial, sans-serif;
+   font-size: small;
+}
+
+.nav1::-webkit-scrollbar {
+  display: none; /* Hide scrollbar in Chrome */
+}
+
+.nav1 > * {
+  flex-shrink: 0; /* Prevent shrinking */
+}
+
+.main-logo{
+                padding: 10px 20px;
+                  margin: 4px;
+                  margin-right: 10px;
+                    
+                }
+.main-logo:hover{
+    border: 1px solid rgb(255, 255, 255);
+}
+
+
+
+    .location{
+    display: flex;
+    margin: 2px;
+    align-items: center;
+
+    }
+
+    .location:hover{
+        border: 1px solid white;
+    }
+
+ .loc-logo{
+  padding: 18px 5px 0 0;
+}
+
+
+.location-content span{
+font-size: small;
+color: rgba(240, 255, 255, 0.767);
+}
+
+.search{
+                    display: flex;
+                    align-items:center;
+                
+            
+                    
+                }
+                
+                
+
+                .left-search{
+                    border: 1px solid transparent;
+                    border-top-left-radius: 3px;
+                    border-bottom-left-radius: 3px;
+                    padding: 10px 0px 10px 7px;
+                    background-color:#ddd9d9;
+                    width:51px;
+                     color: rgb(65, 60, 60);
+                }
+                .center-search input{
+                    padding: 10px 0px 10px 7px;
+                    border: 1px solid white;
+                    width: 400px;
+                    outline: none;
+                }
+
+                .right-search{
+                    border: 1px solid transparent;
+                    padding: 10px 0px 10px 7px;
+                    width: 51px;
+                    background-color: #ffb14a;
+                    border-top-right-radius: 3px;
+                    border-bottom-right-radius: 3px;
+                }
+
+.lang{
+                    display: flex;
+                    padding: 5px;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin: 8px;
+                    width: 58px;
+                }
+
+                .lang:hover{
+                    border: 1px solid white;
+                }
+                .lang span{
+                    font-weight:bold ;
+                    font-size: small;
+                    font-family: inherit;
+                }
+
+.hello{
+                    display: flex;
+                    flex-direction: column;
+                    padding-top: 10px;
+                    margin: 2px;
+                    font-size: small;
+                }
+
+                .hello:hover{
+                    border: 1px solid white;
+                }     
+                
+.orders{
+                    display: flex;
+                    flex-direction: column;
+                    padding: 10px 20px 0px 20px;
+                    margin: 4px;
+                }
+
+                .orders:hover{
+                    border: 1px solid white;
+                }
+
+.cart-logo{
+    padding: 15px;
+    padding-bottom: 10px;
+    width: 30px;
+    height: 30px;
+    margin-top: 2px;
+}
+
+.cart-logo:hover{
+    border: 1px solid white;
+}
+
+
+.nav2{
+                background-color:#29293d ;
+                height: 35px;
+            }
+            .nav2-items{
+                display: flex;
+                align-items: start;
+                flex-wrap: wrap;
+                overflow-x: auto; /* Allows horizontal scroll */
+                white-space: nowrap; /* Prevent wrapping */
+                flex-wrap: nowrap;
+                list-style-type: none;
+                scrollbar-width: none; 
+                color: rgb(226, 224, 224);
+                
+            }
+
+            .nav2-items::-webkit-scrollbar {
+                 display: none; /* Hide scrollbar in Chrome */
+}
+
+.nav2-items > * {
+  flex-shrink: 0; /* Prevent shrinking */
+}
+
+
+            .nav2 li{
+                padding: 10px;
+                margin-right: 10px;
+                padding-bottom: 4px;
+                font-weight:lighter ;
+                font-size: 14px;
+                font-family: "Amazon Ember", Arial, sans-serif;
+            }
+
+            .nav2 li:hover{
+                border: 1px solid white;
+            }
+
+
+
+.nav3{
+                background-color:#eaebea ;
+                height: 35px;
+                border-top: 6px solid rgb(143, 212, 40);
+            }
+            .nav3-items{
+                display: flex;
+                align-items: start;
+                flex-wrap: wrap;
+                overflow-x: auto; /* Allows horizontal scroll */
+                white-space: nowrap; /* Prevent wrapping */
+                flex-wrap: nowrap;
+                list-style-type: none;
+                scrollbar-width: none; 
+                color: rgb(46, 42, 42);
+                
+            }
+
+            .nav3-items::-webkit-scrollbar {
+                 display: none; /* Hide scrollbar in Chrome */
+}
+
+.nav3-items > * {
+  flex-shrink: 0; /* Prevent shrinking */
+}
+            
+
+            .nav3 li{
+                padding: 10px;
+                padding-bottom: 5px;
+                font-weight:lighter ;
+                font-size: 12px;
+                font-family: "Amazon Ember", Arial, sans-serif;
+                margin-right: 10px;
+            }
+
+            .nav3 li span{
+                color: rgb(93, 145, 16);
+                font-size: 15px;
+            }
+
+            .nav3 li:hover{
+                border: 1px solid rgb(136, 124, 124);
+            }
+
+            
+
+ .bgImage {
+  display: flex;
+  overflow-x: auto; /* Allows horizontal scroll */
+  white-space: nowrap; /* Prevent wrapping */
+  flex-wrap: nowrap;
+  scrollbar-width: none; }
+
+.bgImage::-webkit-scrollbar {
+  display: none; /* Hide scrollbar in Chrome */
+}
+
+.bgImage > * {
+  flex-shrink: 0; /* Prevent shrinking */
+}

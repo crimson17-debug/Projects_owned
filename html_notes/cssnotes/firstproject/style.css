@@ -1,0 +1,124 @@
+/* universal selector*/
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+
+body{
+    background-color: #f7f7f7;
+}
+
+/*class seclector*/
+.hero{
+    padding: 100px;
+}
+
+.hero_title{
+    color: black;
+}
+
+/*ID Selector */
+
+#hero_highlight{
+    color: aqua;
+}
+
+.hero_description{
+    color: rgb(74, 100, 23);
+}
+
+
+/* font section*/
+
+
+.feature{
+    padding: 100px;
+}
+
+.feature_item{
+    padding: 30px 0; /* space up and down*/
+}
+
+.feature_title{
+    font-size: 1.5rem; /* the rem is equal to 16px*/
+    font-weight: 500; /* font weiht the precentage  of the font*/
+    text-transform: uppercase;
+    color: #5ec779;
+    margin-bottom:10px ;
+}
+
+.feature_title_selected{
+    text-decoration: underline;
+}
+
+.cta{
+    padding: 100px;
+    background-color: #5bb471;
+    color: #fff;
+    text-align: center;
+}
+
+.cta_description{
+    padding: 15px 0;
+    color: white;
+}
+
+.cta_button{
+    color: none;
+    border: none;
+}
+
+.cta_button{
+    padding: 10px 20px;
+}
+
+.video{
+    padding: 100px;
+    text-align: center;
+}
+
+.video_title{
+    margin-bottom: 20px;
+}
+
+.video_description{
+    margin-bottom: 10px;
+}
+
+.video_button{
+    padding: 10px 20px;
+    color: #5bb471;
+    border: #5bb471 solid 1px;
+}
+
+
+.vedio_container{
+    width: 100%;
+    height: 500px;
+    margin-top: 10px;
+    background-color: rgb(175, 171, 171);
+    box-shadow: 1px 4px 7px 4px rgb(170, 163, 163);
+}
+
+
+.main{
+    background-color: #5bb471;
+    width: 100%;
+    height: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+}
+
+.first{
+    background-color:purple;
+    height: 100px;
+    width: 150px;
+   
+}
+
+

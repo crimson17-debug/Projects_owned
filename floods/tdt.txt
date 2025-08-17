@@ -1,0 +1,57 @@
+# Flood Risk Analytics & Alert System
+
+## Project Overview
+A web-based system that analyzes flood patterns, maps vulnerable infrastructure (manholes, basement facilities), and provides early warning alerts to prevent tragedies like the coaching center incident.
+
+## Core Features
+
+### 1. Data Collection & Analysis
+- **Flood Historical Data**: Rainfall patterns, flood frequency by area
+- **Infrastructure Mapping**: Manhole locations, drainage capacity, basement facilities
+- **Risk Scoring**: Algorithm to identify high-risk zones during heavy rainfall
+
+### 2. Alert System
+- **Real-time Monitoring**: Weather API integration for rainfall tracking
+- **Automated Alerts**: SMS/Email notifications to authorities and facility managers
+- **Emergency Contacts**: Direct connection to ambulance/rescue services
+
+### 3. Dashboard & Visualization
+- **Risk Map**: Interactive map showing flood-prone areas and infrastructure status
+- **Analytics Dashboard**: Historical trends, current conditions, predictions
+- **Facility Registry**: Database of basement facilities and their emergency protocols
+
+## Tech Stack
+- **Frontend**: React.js with maps (Leaflet/Mapbox)
+- **Backend**: Node.js/Express or Python Flask
+- **Database**: PostgreSQL for spatial data
+- **APIs**: Weather APIs (OpenWeatherMap), SMS (Twilio)
+- **Deployment**: Vercel/Netlify + Railway/Heroku
+
+## Data Sources You'll Need
+1. **Weather Data**: Historical rainfall, real-time weather APIs
+2. **Geographic Data**: City drainage maps, manhole locations
+3. **Infrastructure Data**: Educational institutions, basement facilities
+4. **Emergency Contacts**: Local authorities, hospitals, rescue services
+
+## MVP Features (4-6 weeks)
+1. Weather data integration with alert thresholds
+2. Simple map interface showing risk zones
+3. Basic alert system (email notifications)
+4. Admin dashboard for managing alerts
+
+## Hackathon Extensions
+- Machine learning flood prediction
+- Mobile app for citizens
+- IoT sensor integration
+- Social media sentiment analysis for crowd-sourced reporting
+
+## Demo Scenarios
+1. **Heavy Rainfall Alert**: System detects rainfall above threshold → sends alerts to registered facilities
+2. **Risk Zone Visualization**: Show areas with poor drainage + basement facilities
+3. **Emergency Response**: Automated notification to emergency services with location data
+
+## Resume Impact
+- Full-stack web development
+- Data analysis and visualization
+- API integration and real-time systems
+- Social impact project addressing real-world safety issues

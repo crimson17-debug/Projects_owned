@@ -1,0 +1,724 @@
+import React, { useState, useEffect } from 'react';
+import { AlertTriangle, MapPin, Phone, Mail, Cloud, Droplets, Building, Users, Bell, Activity } from 'lucide-react';
+
+const FloodAlertSystem = () => {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [weatherData, setWeatherData] = useState(null);
+  const [alerts, setAlerts] = useState([]);
+  const [facilities, setFacilities] = useState([
+    {
+      id: 1,
+      name: "Central Coaching Institute",
+      type: "Education",
+      location: "Rajouri Garden, Delhi",
+      hasBasement: true,
+      riskLevel: "High",
+      contacts: ["911", "admin@institute.com"],
+      students: 150
+    },
+    {
+      id: 2,
+      name: "Tech Learning Center",
+      type: "Education", 
+      location: "Karol Bagh, Delhi",
+      hasBasement: true,
+      riskLevel: "Medium",
+      contacts: ["911", "info@techcenter.com"],
+      students: 85
+    },
+    {
+      id: 3,
+      name: "City Library",
+      type: "Public",
+      location: "CP, Delhi",
+      hasBasement: true,
+      riskLevel: "High",
+      contacts: ["911", "library@delhi.gov"],
+      students: 200
+    }
+  ]);
+  
+  const [drainageData, setDrainageData] = useState([
+    { 
+      id: 1, 
+      location: "Rajouri Garden Main St", 
+      coordinates: [28.6454, 77.1174],
+      status: "Blocked", 
+      lastCleaned: "15 days ago", 
+      riskScore: 9,
+      capacity: "High",
+      depth: "3.2m",
+      blockageType: "Debris & Plastic",
+      nearbyFacilities: ["Central Coaching Institute"],
+      reportedBy: "Municipal Inspector",
+      priority: "Critical"
+    },
+    { 
+      id: 2, 
+      location: "Karol Bagh Market Area", 
+      coordinates: [28.6519, 77.1909],
+      status: "Partially Blocked", 
+      lastCleaned: "8 days ago", 
+      riskScore: 6,
+      capacity: "Medium",
+      depth: "2.8m",
+      blockageType: "Silt buildup",
+      nearbyFacilities: ["Tech Learning Center"],
+      reportedBy: "Citizen Report",
+      priority: "High"
+    },
+    { 
+      id: 3, 
+      location: "Connaught Place Outer Circle", 
+      coordinates: [28.6304, 77.2177],
+      status: "Clear", 
+      lastCleaned: "2 days ago", 
+      riskScore: 2,
+      capacity: "High",
+      depth: "3.5m",
+      blockageType: "None",
+      nearbyFacilities: ["City Library"],
+      reportedBy: "Maintenance Team",
+      priority: "Low"
+    },
+    { 
+      id: 4, 
+      location: "Rajouri Garden Metro Station", 
+      coordinates: [28.6496, 77.1192],
+      status: "Blocked", 
+      lastCleaned: "20 days ago", 
+      riskScore: 8,
+      capacity: "High",
+      depth: "4.1m",
+      blockageType: "Construction debris",
+      nearbyFacilities: ["Central Coaching Institute"],
+      reportedBy: "Metro Authority",
+      priority: "Critical"
+    },
+    { 
+      id: 5, 
+      location: "Old Delhi Railway Station", 
+      coordinates: [28.6638, 77.2294],
+      status: "Overflow Risk", 
+      lastCleaned: "12 days ago", 
+      riskScore: 7,
+      capacity: "Medium",
+      depth: "2.5m",
+      blockageType: "Mixed waste",
+      nearbyFacilities: ["Various coaching centers"],
+      reportedBy: "Railway Authority",
+      priority: "High"
+    },
+    { 
+      id: 6, 
+      location: "Mukherjee Nagar Main Road", 
+      coordinates: [28.6942, 77.2084],
+      status: "Blocked", 
+      lastCleaned: "25 days ago", 
+      riskScore: 9,
+      capacity: "Low",
+      depth: "2.1m",
+      blockageType: "Plastic & organic waste",
+      nearbyFacilities: ["Multiple coaching institutes"],
+      reportedBy: "Local Residents",
+      priority: "Critical"
+    }
+  ]);
+
+  // Fetch real weather data
+  useEffect(() => {
+    const fetchWeatherData = async () => {
+      try {
+        // Using OpenWeatherMap API - you'll need to get a free API key
+        const API_KEY = 'YOUR_API_KEY_HERE'; // Replace with your OpenWeatherMap API key
+        const city = 'Delhi';
+        
+        // Current weather
+        const currentResponse = await fetch(
+          `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+        );
+        const currentData = await currentResponse.json();
+        
+        // Forecast data
+        const forecastResponse = await fetch(
+          `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric`
+        );
+        const forecastData = await forecastResponse.json();
+        
+        // Process the data
+        const processedWeatherData = {
+          location: `${currentData.name}, ${currentData.sys.country}`,
+          current: {
+            temp: Math.round(currentData.main.temp),
+            humidity: currentData.main.humidity,
+            rainfall: currentData.rain ? currentData.rain['1h'] || 0 : 0,
+            windSpeed: Math.round(currentData.wind.speed * 3.6), // Convert m/s to km/h
+            description: currentData.weather[0].description,
+            pressure: currentData.main.pressure
+          },
+          forecast: forecastData.list.slice(0, 5).map((item, index) => {
+            const rainfall = item.rain ? item.rain['3h'] || 0 : 0;
+            const risk = rainfall > 10 ? 'high' : rainfall > 5 ? 'medium' : 'low';
+            return {
+              time: index === 0 ? 'Now' : `+${index * 3}h`,
+              rainfall: parseFloat(rainfall.toFixed(1)),
+              risk,
+              temp: Math.round(item.main.temp),
+              description: item.weather[0].description
+            };
+          })
+        };
+        
+        setWeatherData(processedWeatherData);
+        
+        // Generate alerts based on real rainfall data
+        const currentRainfall = processedWeatherData.current.rainfall;
+        if (currentRainfall > 5) { // Alert threshold: 5mm/h
+          const severity = currentRainfall > 15 ? 'urgent' : 'high';
+          const newAlert = {
+            id: Date.now(),
+            type: "weather",
+            severity,
+            message: `${severity === 'urgent' ? 'URGENT: ' : ''}Heavy rainfall detected (${currentRainfall}mm/h). ${severity === 'urgent' ? 'Immediate evacuation recommended' : 'Monitor basement facilities closely'}.`,
+            timestamp: new Date().toLocaleString(),
+            affectedFacilities: facilities.filter(f => f.hasBasement && (severity === 'urgent' || f.riskLevel === "High")).length
+          };
+          setAlerts(prev => [newAlert, ...prev.slice(0, 4)]);
+        }
+        
+      } catch (error) {
+        console.error('Error fetching weather data:', error);
+        // Fallback to demo data if API fails
+        const fallbackData = {
+          location: "Delhi, India (Demo Mode)",
+          current: {
+            temp: 28,
+            humidity: 78,
+            rainfall: 2.3,
+            windSpeed: 12,
+            description: "light rain",
+            pressure: 1013
+          },
+          forecast: [
+            { time: "Now", rainfall: 2.3, risk: "low", temp: 28, description: "light rain" },
+            { time: "+3h", rainfall: 8.7, risk: "medium", temp: 26, description: "moderate rain" },
+            { time: "+6h", rainfall: 15.2, risk: "high", temp: 24, description: "heavy rain" },
+            { time: "+9h", rainfall: 6.1, risk: "medium", temp: 25, description: "light rain" },
+            { time: "+12h", rainfall: 1.2, risk: "low", temp: 27, description: "cloudy" }
+          ]
+        };
+        setWeatherData(fallbackData);
+        
+        // Add demo alert
+        const newAlert = {
+          id: Date.now(),
+          type: "system",
+          severity: "medium",  
+          message: "Running in demo mode. To get real weather data, add your OpenWeatherMap API key.",
+          timestamp: new Date().toLocaleString(),
+          affectedFacilities: 0
+        };
+        setAlerts(prev => [newAlert, ...prev.slice(0, 4)]);
+      }
+    };
+    
+    fetchWeatherData();
+    
+    // Refresh weather data every 10 minutes
+    const interval = setInterval(fetchWeatherData, 10 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const sendAlert = (facilityId, alertType) => {
+    const facility = facilities.find(f => f.id === facilityId);
+    const newAlert = {
+      id: Date.now(),
+      type: alertType,
+      severity: "urgent",
+      message: `EMERGENCY: Alert sent to ${facility.name}. Evacuation recommended for ${facility.students} people.`,
+      timestamp: new Date().toLocaleString(),
+      facility: facility.name
+    };
+    setAlerts(prev => [newAlert, ...prev.slice(0, 9)]);
+  };
+
+  const getRiskColor = (risk) => {
+    switch(risk.toLowerCase()) {
+      case 'high': return 'text-red-600 bg-red-50';
+      case 'medium': return 'text-yellow-600 bg-yellow-50';
+      case 'low': return 'text-green-600 bg-green-50';
+      default: return 'text-gray-600 bg-gray-50';
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'Blocked': return 'text-red-600 bg-red-50';
+      case 'Partially Blocked': return 'text-yellow-600 bg-yellow-50';
+      case 'Clear': return 'text-green-600 bg-green-50';
+      default: return 'text-gray-600 bg-gray-50';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-blue-900 text-white p-4 shadow-lg">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <AlertTriangle className="h-8 w-8" />
+            <div>
+              <h1 className="text-2xl font-bold">Flood Alert System</h1>
+              <p className="text-blue-200">Early Warning & Emergency Response</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-4">
+            <div className="text-right">
+              <p className="text-sm text-blue-200">Delhi, India</p>
+              <p className="font-semibold">Live Monitoring</p>
+            </div>
+            <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+          </div>
+        </div>
+      </header>
+
+      {/* Navigation */}
+      <nav className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex space-x-8">
+            {[
+              { id: 'dashboard', label: 'Dashboard', icon: Activity },
+              { id: 'facilities', label: 'Facilities', icon: Building },
+              { id: 'drainage', label: 'Drainage', icon: Droplets },
+              { id: 'alerts', label: 'Alerts', icon: Bell }
+            ].map(tab => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center space-x-2 py-4 px-2 border-b-2 font-medium text-sm ${
+                    activeTab === tab.id 
+                      ? 'border-blue-500 text-blue-600' 
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      <div className="max-w-7xl mx-auto p-6">
+        {/* Dashboard Tab */}
+        {activeTab === 'dashboard' && (
+          <div className="space-y-6">
+            {/* Weather Status Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Current Rainfall</p>
+                    <p className="text-2xl font-bold text-blue-600">{weatherData?.current?.rainfall || 0} mm/h</p>
+                    <p className="text-xs text-gray-500 mt-1">{weatherData?.current?.description}</p>
+                  </div>
+                  <Droplets className="h-8 w-8 text-blue-500" />
+                </div>
+              </div>
+              
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Temperature</p>
+                    <p className="text-2xl font-bold text-orange-600">{weatherData?.current?.temp || 0}°C</p>
+                    <p className="text-xs text-gray-500 mt-1">Humidity: {weatherData?.current?.humidity || 0}%</p>
+                  </div>
+                  <Cloud className="h-8 w-8 text-orange-500" />
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">People at Risk</p>
+                    <p className="text-2xl font-bold text-purple-600">{facilities.reduce((sum, f) => sum + f.students, 0)}</p>
+                  </div>
+                  <Users className="h-8 w-8 text-purple-500" />
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Active Alerts</p>
+                    <p className="text-2xl font-bold text-red-600">{alerts.length}</p>
+                  </div>
+                  <Bell className="h-8 w-8 text-red-500" />
+                </div>
+              </div>
+            </div>
+
+            {/* Weather Forecast */}
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+              <h3 className="text-lg font-semibold mb-4 flex items-center">
+                <Cloud className="h-5 w-5 mr-2" />
+                Rainfall Forecast - {weatherData?.location || 'Loading...'}
+              </h3>
+              <div className="grid grid-cols-5 gap-4">
+                {weatherData?.forecast?.map((item, index) => (
+                  <div key={index} className="text-center">
+                    <p className="text-sm font-medium text-gray-600">{item.time}</p>
+                    <p className="text-lg font-bold mt-1">{item.rainfall}mm</p>
+                    <p className="text-xs text-gray-500">{item.temp}°C</p>
+                    <div className={`mt-2 px-2 py-1 rounded text-xs font-medium ${getRiskColor(item.risk)}`}>
+                      {item.risk.toUpperCase()}
+                    </div>
+                    <p className="text-xs text-gray-400 mt-1 capitalize">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <strong>Live Data:</strong> Updates every 10 minutes from OpenWeatherMap API
+                </p>
+              </div>
+            </div>
+
+            {/* Recent Alerts */}
+            <div className="bg-white p-6 rounded-lg shadow-sm border">
+              <h3 className="text-lg font-semibold mb-4">Recent Alerts</h3>
+              <div className="space-y-3">
+                {alerts.slice(0, 3).map(alert => (
+                  <div key={alert.id} className="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+                    <AlertTriangle className="h-5 w-5 text-red-500 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-red-800">{alert.message}</p>
+                      <p className="text-xs text-red-600 mt-1">{alert.timestamp}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Facilities Tab */}
+        {activeTab === 'facilities' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">Registered Facilities</h2>
+              <div className="text-sm text-gray-600">
+                Total: {facilities.length} facilities, {facilities.reduce((sum, f) => sum + f.students, 0)} people
+              </div>
+            </div>
+            
+            <div className="grid gap-6">
+              {facilities.map(facility => (
+                <div key={facility.id} className="bg-white p-6 rounded-lg shadow-sm border">
+                  <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <Building className="h-5 w-5 text-blue-500" />
+                        <h3 className="text-lg font-semibold">{facility.name}</h3>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${getRiskColor(facility.riskLevel)}`}>
+                          {facility.riskLevel} Risk
+                        </span>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div>
+                          <p className="text-sm text-gray-600">Location</p>
+                          <p className="font-medium">{facility.location}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-600">Capacity</p>
+                          <p className="font-medium">{facility.students} people</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-600">Basement Facility</p>
+                          <p className="font-medium">{facility.hasBasement ? 'Yes' : 'No'}</p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4">
+                        <p className="text-sm text-gray-600 mb-2">Emergency Contacts</p>
+                        <div className="flex space-x-4">
+                          {facility.contacts.map((contact, index) => (
+                            <span key={index} className="flex items-center space-x-1 text-sm">
+                              {contact.includes('@') ? <Mail className="h-4 w-4" /> : <Phone className="h-4 w-4" />}
+                              <span>{contact}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="flex space-x-2">
+                      <button 
+                        onClick={() => sendAlert(facility.id, 'evacuation')}
+                        className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-sm font-medium"
+                      >
+                        Send Alert
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Drainage Tab */}
+        {activeTab === 'drainage' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">Critical Drainage Infrastructure</h2>
+              <div className="flex space-x-4 text-sm">
+                <span className="text-red-600 font-medium">
+                  {drainageData.filter(d => d.status === 'Blocked').length} Critical Blockages
+                </span>
+                <span className="text-yellow-600 font-medium">
+                  {drainageData.filter(d => d.status === 'Partially Blocked' || d.status === 'Overflow Risk').length} At Risk
+                </span>
+              </div>
+            </div>
+
+            {/* Critical Alert Banner */}
+            {drainageData.filter(d => d.riskScore >= 8).length > 0 && (
+              <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded">
+                <div className="flex items-center">
+                  <AlertTriangle className="h-5 w-5 text-red-400 mr-2" />
+                  <h3 className="text-red-800 font-medium">
+                    FLOOD RISK WARNING: {drainageData.filter(d => d.riskScore >= 8).length} manholes with critical blockages detected
+                  </h3>
+                </div>
+                <p className="text-red-700 text-sm mt-1">
+                  These blockages prevent proper drainage and significantly increase flood risk during heavy rainfall.
+                </p>
+              </div>
+            )}
+            
+            <div className="grid gap-6">
+              {drainageData
+                .sort((a, b) => b.riskScore - a.riskScore) // Sort by risk score
+                .map(drain => (
+                <div key={drain.id} className={`bg-white p-6 rounded-lg shadow-sm border-l-4 ${
+                  drain.riskScore >= 8 ? 'border-red-500' : 
+                  drain.riskScore >= 6 ? 'border-yellow-500' : 'border-green-500'
+                }`}>
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-3 mb-2">
+                        <Droplets className="h-5 w-5 text-blue-500" />
+                        <h3 className="text-lg font-semibold">{drain.location}</h3>
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(drain.status)}`}>
+                          {drain.status}
+                        </span>
+                        <span className={`px-2 py-1 rounded text-xs font-bold ${
+                          drain.priority === 'Critical' ? 'bg-red-100 text-red-800' :
+                          drain.priority === 'High' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-green-100 text-green-800'
+                        }`}>
+                          {drain.priority}
+                        </span>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                        <div>
+                          <p className="text-sm text-gray-600">Risk Score</p>
+                          <p className="font-bold text-lg">{drain.riskScore}/10</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-600">Depth</p>
+                          <p className="font-medium">{drain.depth}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-600">Capacity</p>
+                          <p className="font-medium">{drain.capacity}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-600">Last Cleaned</p>
+                          <p className="font-medium">{drain.lastCleaned}</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <p className="text-sm text-gray-600">Blockage Type</p>
+                          <p className="font-medium text-red-600">{drain.blockageType}</p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-gray-600">Reported By</p>
+                          <p className="font-medium">{drain.reportedBy}</p>
+                        </div>
+                      </div>
+
+                      <div className="mb-4">
+                        <p className="text-sm text-gray-600 mb-2">Nearby Vulnerable Facilities</p>
+                        <div className="flex flex-wrap gap-2">
+                          {drain.nearbyFacilities.map((facility, index) => (
+                            <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">
+                              {facility}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="text-sm text-gray-600">
+                        <p><strong>Coordinates:</strong> {drain.coordinates[0]}, {drain.coordinates[1]}</p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col space-y-2">
+                      {drain.status !== 'Clear' && (
+                        <>
+                          <button className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-sm font-medium">
+                            Emergency Clean
+                          </button>
+                          <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm font-medium">
+                            Schedule Maintenance
+                          </button>
+                          <button 
+                            onClick={() => {
+                              const newAlert = {
+                                id: Date.now(),
+                                type: "drainage",
+                                severity: "urgent",
+                                message: `URGENT: Drainage alert sent for ${drain.location}. Risk level: ${drain.riskScore}/10. Nearby facilities alerted.`,
+                                timestamp: new Date().toLocaleString(),
+                                facility: drain.location
+                              };
+                              setAlerts(prev => [newAlert, ...prev.slice(0, 9)]);
+                            }}
+                            className="px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 text-sm font-medium"
+                          >
+                            Alert Facilities
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Risk Assessment */}
+                  {drain.riskScore >= 7 && (
+                    <div className="mt-4 p-3 bg-red-50 rounded-lg border-l-4 border-red-400">
+                      <h4 className="font-medium text-red-800 mb-1">Flood Risk Assessment:</h4>
+                      <p className="text-red-700 text-sm">
+                        This manhole poses significant flood risk due to {drain.blockageType.toLowerCase()}. 
+                        During heavy rainfall ({weatherData?.current?.rainfall || 0}mm/h current), 
+                        water cannot drain properly, increasing basement flooding risk for nearby facilities.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Drainage Statistics */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <h3 className="font-semibold text-gray-900 mb-4">Drainage System Health</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Total Manholes Monitored</span>
+                    <span className="font-medium">{drainageData.length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Critical Issues</span>
+                    <span className="font-medium text-red-600">{drainageData.filter(d => d.riskScore >= 8).length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Average Risk Score</span>
+                    <span className="font-medium">{(drainageData.reduce((sum, d) => sum + d.riskScore, 0) / drainageData.length).toFixed(1)}/10</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <h3 className="font-semibold text-gray-900 mb-4">Maintenance Status</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Overdue Cleaning (&gt;14 days)</span>
+                    <span className="font-medium text-red-600">
+                      {drainageData.filter(d => parseInt(d.lastCleaned) > 14).length}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Recently Maintained (&lt;7 days)</span>
+                    <span className="font-medium text-green-600">
+                      {drainageData.filter(d => parseInt(d.lastCleaned) < 7).length}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white p-6 rounded-lg shadow-sm border">
+                <h3 className="font-semibold text-gray-900 mb-4">Impact Assessment</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">Facilities at Risk</span>
+                    <span className="font-medium text-orange-600">
+                      {facilities.filter(f => f.hasBasement).length}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-gray-600">People in Risk Zones</span>
+                    <span className="font-medium text-purple-600">
+                      {facilities.reduce((sum, f) => sum + f.students, 0)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Alerts Tab */}
+        {activeTab === 'alerts' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">Alert History</h2>
+              <div className="text-sm text-gray-600">
+                {alerts.length} total alerts
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              {alerts.map(alert => (
+                <div key={alert.id} className="bg-white p-6 rounded-lg shadow-sm border">
+                  <div className="flex items-start space-x-3">
+                    <AlertTriangle className="h-5 w-5 text-red-500 mt-1" />
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${
+                          alert.severity === 'urgent' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'
+                        }`}>
+                          {alert.severity.toUpperCase()}
+                        </span>
+                        <span className="text-sm text-gray-500">{alert.timestamp}</span>
+                      </div>
+                      <p className="font-medium text-gray-900">{alert.message}</p>
+                      {alert.facility && (
+                        <p className="text-sm text-gray-600 mt-1">Facility: {alert.facility}</p>
+                      )}
+                      {alert.affectedFacilities && (
+                        <p className="text-sm text-gray-600 mt-1">
+                          Affected facilities: {alert.affectedFacilities}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default FloodAlertSystem;
