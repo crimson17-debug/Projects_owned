@@ -53,7 +53,7 @@ Since these are static web projects, you can run them directly in your browser w
 
 1.  **Clone the Repository:**
     ```bash
-    git clone [https://github.com/Navya/Projects_owned.git](https://github.com/Navya/Projects_owned.git)
+    git clone https://github.com/Navya/Projects_owned.git
     ```
 2.  **Navigate to a Project Folder:**
     ```bash
